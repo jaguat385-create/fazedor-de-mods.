@@ -17,7 +17,7 @@ public final class ProjectoBorne implements ModInitializer {
     public static final Item WEB_LAUNCHER = Registry.register(
             Registries.ITEM,
             new Identifier(MOD_ID, "web_launcher"),
-            new Item(new Item.Settings().maxCount(1))
+            new WebLauncherItem(new Item.Settings().maxCount(1))
     );
 
     @Override
