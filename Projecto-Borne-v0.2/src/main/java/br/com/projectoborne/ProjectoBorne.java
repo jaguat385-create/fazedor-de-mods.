@@ -34,6 +34,7 @@ public final class ProjectoBorne implements ModInitializer {
     @Override
     public void onInitialize() {
         ItemGroupEvents.modifyEntriesEvent(ItemGroups.TOOLS).register(entries -> entries.add(WEB_LAUNCHER));
-        LOGGER.info("Projecto Borne v0.2.0 inicializado.");
+        WallCrawl.register();
+        LOGGER.info("Projecto Borne v0.3.0 inicializado.");
     }
 }
