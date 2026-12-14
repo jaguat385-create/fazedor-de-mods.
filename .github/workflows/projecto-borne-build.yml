@@ -3,7 +3,7 @@ name: Build Projecto Borne
 on:
   push:
     paths:
-      - "Projecto-Borne-v0.1/**"
+      - "Projecto-Borne-v0.2/**"
       - ".github/workflows/projecto-borne-build.yml"
   workflow_dispatch:
 
@@ -12,7 +12,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: Projecto-Borne-v0.1
+        working-directory: Projecto-Borne-v0.2
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -30,5 +30,5 @@ jobs:
       - name: Upload JAR
         uses: actions/upload-artifact@v4
         with:
-          name: projecto-borne-v0.1
-          path: Projecto-Borne-v0.1/build/libs/*.jar
+          name: projecto-borne-v0.3.0
+          path: Projecto-Borne-v0.2/build/libs/*.jar
