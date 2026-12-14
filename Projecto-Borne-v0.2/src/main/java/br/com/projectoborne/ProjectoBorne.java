@@ -23,6 +23,10 @@ public final class ProjectoBorne implements ModInitializer {
             Registries.ITEM, id("web_launcher"),
             new WebLauncherItem(new Item.Settings().maxCount(1))
     );
+    public static final Item WEB_ZIP = Registry.register(
+            Registries.ITEM, id("web_zip"),
+            new WebZipItem(new Item.Settings().maxCount(1))
+    );
 
     private static SoundEvent registerSound(String path) {
         Identifier soundId = new Identifier(MOD_ID, path);
@@ -33,7 +37,10 @@ public final class ProjectoBorne implements ModInitializer {
 
     @Override
     public void onInitialize() {
-        ItemGroupEvents.modifyEntriesEvent(ItemGroups.TOOLS).register(entries -> entries.add(WEB_LAUNCHER));
+        ItemGroupEvents.modifyEntriesEvent(ItemGroups.TOOLS).register(entries -> {
+            entries.add(WEB_LAUNCHER);
+            entries.add(WEB_ZIP);
+        });
         WallCrawl.register();
         LOGGER.info("Projecto Borne v0.3.0 inicializado.");
     }
