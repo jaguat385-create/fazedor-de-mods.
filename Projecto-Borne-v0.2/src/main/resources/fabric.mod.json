@@ -3,15 +3,12 @@
   "id": "projectoborne",
   "version": "${version}",
   "name": "Projecto Borne",
-  "description": "Mod Fabric Lite do Homem-Aranha: lançador de teia e sentido-aranha.",
-  "authors": [
-    "Projecto Borne"
-  ],
+  "description": "Mod Fabric Lite do Homem-Aranha: lançador de teia, corda renderizada, balanço e escalada.",
+  "authors": ["Projecto Borne"],
   "environment": "*",
   "entrypoints": {
-    "main": [
-      "br.com.projectoborne.ProjectoBorne"
-    ]
+    "main": ["br.com.projectoborne.ProjectoBorne"],
+    "client": ["br.com.projectoborne.ProjectoBorneClient"]
   },
   "depends": {
     "fabricloader": ">=0.15.11",
