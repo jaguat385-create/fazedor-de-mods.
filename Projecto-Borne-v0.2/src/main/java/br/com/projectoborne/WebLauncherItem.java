@@ -4,8 +4,6 @@ import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.particle.ParticleTypes;
-import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.util.Hand;
 import net.minecraft.util.TypedActionResult;
@@ -16,10 +14,14 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
 public final class WebLauncherItem extends Item {
-    private static final double MAX_RANGE = 28.0;
-    private static final double STOP_DISTANCE = 2.2;
-    private static final double PULL_ACCELERATION = 0.075;
-    private static final int PARTICLE_POINTS = 10;
+    public static final String ANCHOR_X = "ProjectoBorneAnchorX";
+    public static final String ANCHOR_Y = "ProjectoBorneAnchorY";
+    public static final String ANCHOR_Z = "ProjectoBorneAnchorZ";
+    public static final String ROPE_LENGTH = "ProjectoBorneRopeLength";
+    private static final double MAX_RANGE = 48.0;
+    private static final double MIN_ROPE = 3.0;
+    private static final double MAX_ROPE = 48.0;
+    private static final double SWING_ACCELERATION = 0.018;
 
     public WebLauncherItem(Settings settings) { super(settings); }
 
@@ -30,10 +32,26 @@ public final class WebLauncherItem extends Item {
             if (!world.isClient) SpiderSense.scan(world, user);
             return TypedActionResult.success(stack, world.isClient);
         }
+
+        HitResult hit = user.raycast(MAX_RANGE, 1.0F, false);
+        if (hit instanceof BlockHitResult blockHit && hit.getType() == HitResult.Type.BLOCK) {
+            Vec3d anchor = blockHit.getPos();
+            double length = Math.max(MIN_ROPE, Math.min(MAX_ROPE, user.getPos().distanceTo(anchor)));
+            stack.getOrCreateNbt().putDouble(ANCHOR_X, anchor.x);
+            stack.getOrCreateNbt().putDouble(ANCHOR_Y, anchor.y);
+            stack.getOrCreateNbt().putDouble(ANCHOR_Z, anchor.z);
+            stack.getOrCreateNbt().putDouble(ROPE_LENGTH, length);
+        } else {
+            stack.getOrCreateNbt().remove(ANCHOR_X);
+            stack.getOrCreateNbt().remove(ANCHOR_Y);
+            stack.getOrCreateNbt().remove(ANCHOR_Z);
+            stack.getOrCreateNbt().remove(ROPE_LENGTH);
+        }
+
         user.setCurrentHand(hand);
         if (!world.isClient) {
             world.playSound(null, user.getBlockPos(), ProjectoBorne.WEB_SHOOT,
-                    SoundCategory.PLAYERS, 0.75F, 1.0F);
+                    SoundCategory.PLAYERS, 0.8F, 1.0F);
         }
         return TypedActionResult.consume(stack);
     }
@@ -44,35 +62,49 @@ public final class WebLauncherItem extends Item {
     @Override
     public void usageTick(World world, LivingEntity user, ItemStack stack, int remainingUseTicks) {
         if (world.isClient || !(user instanceof PlayerEntity player)) return;
-        HitResult hit = player.raycast(MAX_RANGE, 1.0F, false);
-        if (!(hit instanceof BlockHitResult blockHit) || hit.getType() != HitResult.Type.BLOCK) return;
+        if (!stack.hasNbt() || !stack.getNbt().contains(ANCHOR_X)) return;
 
-        Vec3d anchor = Vec3d.ofCenter(blockHit.getBlockPos());
-        Vec3d handPosition = player.getPos().add(0.0, player.getHeight() * 0.72, 0.0);
-        Vec3d offset = anchor.subtract(player.getPos());
-        double distance = offset.length();
-        if (distance <= STOP_DISTANCE || distance < 0.001) return;
+        var nbt = stack.getNbt();
+        Vec3d anchor = new Vec3d(nbt.getDouble(ANCHOR_X), nbt.getDouble(ANCHOR_Y),
+                nbt.getDouble(ANCHOR_Z));
+        double ropeLength = nbt.getDouble(ROPE_LENGTH);
+        Vec3d fromAnchor = player.getPos().subtract(anchor);
+        double distance = fromAnchor.length();
+        if (distance < 0.001 || distance <= ropeLength) {
+            applySwingSteering(player, anchor);
+            return;
+        }
 
-        Vec3d direction = offset.normalize();
-        player.addVelocity(direction.x * PULL_ACCELERATION,
-                direction.y * PULL_ACCELERATION, direction.z * PULL_ACCELERATION);
+        Vec3d radial = fromAnchor.normalize();
+        Vec3d correctedPosition = anchor.add(radial.multiply(ropeLength));
+        player.setPosition(correctedPosition.x, correctedPosition.y, correctedPosition.z);
+
+        Vec3d velocity = player.getVelocity();
+        double outwardSpeed = velocity.dotProduct(radial);
+        if (outwardSpeed > 0.0) velocity = velocity.subtract(radial.multiply(outwardSpeed));
+        player.setVelocity(velocity);
         player.velocityModified = true;
+        applySwingSteering(player, anchor);
+    }
 
-        if (world instanceof ServerWorld serverWorld && remainingUseTicks % 2 == 0) {
-            Vec3d line = anchor.subtract(handPosition);
-            for (int i = 0; i <= PARTICLE_POINTS; i++) {
-                Vec3d point = handPosition.add(line.multiply(i / (double) PARTICLE_POINTS));
-                serverWorld.spawnParticles(ParticleTypes.CLOUD, point.x, point.y, point.z,
-                        1, 0.006, 0.006, 0.006, 0.0);
-            }
+    private static void applySwingSteering(PlayerEntity player, Vec3d anchor) {
+        Vec3d towardAnchor = anchor.subtract(player.getPos()).normalize();
+        Vec3d look = player.getRotationVec(1.0F);
+        Vec3d tangent = look.subtract(towardAnchor.multiply(look.dotProduct(towardAnchor)));
+        if (tangent.lengthSquared() > 0.0001) {
+            tangent = tangent.normalize();
+            player.addVelocity(tangent.x * SWING_ACCELERATION,
+                    tangent.y * SWING_ACCELERATION, tangent.z * SWING_ACCELERATION);
+            player.velocityModified = true;
         }
     }
 
     @Override
     public void onStoppedUsing(ItemStack stack, World world, LivingEntity user, int remainingUseTicks) {
-        if (!world.isClient && user instanceof PlayerEntity player && remainingUseTicks < getMaxUseTime(stack)) {
+        if (!world.isClient && user instanceof PlayerEntity player
+                && remainingUseTicks < getMaxUseTime(stack)) {
             world.playSound(null, player.getBlockPos(), ProjectoBorne.WEB_RELEASE,
-                    SoundCategory.PLAYERS, 0.65F, 1.0F);
+                    SoundCategory.PLAYERS, 0.7F, 1.0F);
         }
     }
 }
