@@ -1,6 +1,7 @@
 package br.com.projectoborne;
 
-import net.minecraft.entity.mob.Monster;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.mob.HostileEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.world.ServerWorld;
@@ -14,11 +15,12 @@ public final class SpiderSense {
     public static void scan(World world, PlayerEntity player) {
         if (!(world instanceof ServerWorld serverWorld)) return;
         Box area = player.getBoundingBox().expand(12.0);
-        var nearby = world.getEntitiesByClass(Monster.class, area, entity -> entity.isAlive());
+        var nearby = world.getEntitiesByClass(LivingEntity.class, area,
+                entity -> entity.isAlive() && entity instanceof HostileEntity);
 
         world.playSound(null, player.getBlockPos(), ProjectoBorne.SPIDER_SENSE,
                 SoundCategory.PLAYERS, 0.8F, 1.0F);
-        for (Monster entity : nearby) {
+        for (LivingEntity entity : nearby) {
             serverWorld.spawnParticles(ParticleTypes.END_ROD,
                     entity.getX(), entity.getBodyY(0.5), entity.getZ(),
                     5, 0.25, 0.35, 0.25, 0.01);
