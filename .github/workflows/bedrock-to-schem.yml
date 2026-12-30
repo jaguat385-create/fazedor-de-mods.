@@ -1,0 +1,59 @@
+name: Converter mundo Bedrock para SCHEM
+
+on:
+  workflow_dispatch:
+    inputs:
+      input_file:
+        description: "Caminho do .mcworld dentro do repositório"
+        required: true
+        default: "input/Nova York.mcworld"
+      output_name:
+        description: "Nome do arquivo de saída (sem extensão)"
+        required: true
+        default: "Nova_York"
+
+permissions:
+  contents: read
+
+jobs:
+  convert:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Baixar arquivos do repositório
+        uses: actions/checkout@v4
+
+      - name: Preparar Bridger
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -L --fail --retry 3 \
+            https://github.com/MEMOxiiii/bridger/releases/download/v1.4.0/bridger-1.4.0-linux-x64.tar.gz \
+            -o /tmp/bridger.tar.gz
+          mkdir -p /tmp/bridger
+          tar -xzf /tmp/bridger.tar.gz -C /tmp/bridger
+          BIN="$(find /tmp/bridger -type f -name bridger -perm -u+x | head -n 1)"
+          test -n "$BIN"
+          echo "BRIDGER_BIN=$BIN" >> "$GITHUB_ENV"
+
+      - name: Converter mundo inteiro para Sponge Schematic
+        shell: bash
+        env:
+          INPUT_FILE: ${{ inputs.input_file }}
+          OUTPUT_NAME: ${{ inputs.output_name }}
+        run: |
+          set -euo pipefail
+          test -f "$INPUT_FILE" || { echo "::error::Arquivo não encontrado: $INPUT_FILE. Adicione o .mcworld ao repositório primeiro."; exit 1; }
+          mkdir -p output
+          "$BRIDGER_BIN" info "$INPUT_FILE"
+          "$BRIDGER_BIN" convert "$INPUT_FILE" "output/$OUTPUT_NAME.schem" --report "output/$OUTPUT_NAME-report.json"
+          test -s "output/$OUTPUT_NAME.schem"
+
+      - name: Disponibilizar arquivos convertidos
+        uses: actions/upload-artifact@v4
+        with:
+          name: Nova-York-SCHEM
+          path: |
+            output/*.schem
+            output/*-report.json
+          if-no-files-found: error
+          retention-days: 14
