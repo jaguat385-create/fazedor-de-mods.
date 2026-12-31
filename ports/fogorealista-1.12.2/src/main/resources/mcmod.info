@@ -1,0 +1,14 @@
+[
+  {
+    "modid": "fogorealista",
+    "name": "Fogo Realista",
+    "description": "Port inicial para Forge 1.12.2. Itens básicos registrados; mecânicas e renderização originais ainda não portadas.",
+    "version": "${version}",
+    "mcversion": "1.12.2",
+    "authorList": ["Jaguatirica"],
+    "credits": "Projeto de portabilidade",
+    "logoFile": "",
+    "screenshots": [],
+    "dependencies": []
+  }
+]
