@@ -1,0 +1,14 @@
+[
+  {
+    "modid": "cineclima",
+    "name": "CineClima Studio",
+    "description": "Port inicial para Forge 1.12.2. Inclui controle básico de chuva; os demais sistemas cinematográficos ainda não foram portados.",
+    "version": "${version}",
+    "mcversion": "1.12.2",
+    "authorList": ["CineClima contributors"],
+    "credits": "",
+    "logoFile": "",
+    "screenshots": [],
+    "dependencies": []
+  }
+]
