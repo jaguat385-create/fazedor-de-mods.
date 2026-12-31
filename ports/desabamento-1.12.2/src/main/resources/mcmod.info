@@ -1,0 +1,14 @@
+[
+  {
+    "modid": "desabamento1122",
+    "name": "Desabamento - Batutas (Port 1.12.2)",
+    "description": "Base de compatibilidade Forge 1.12.2. A mecânica original de seleção e colapso ainda precisa ser portada.",
+    "version": "${version}",
+    "mcversion": "1.12.2",
+    "authorList": ["Batutas"],
+    "credits": "",
+    "logoFile": "",
+    "screenshots": [],
+    "dependencies": []
+  }
+]
