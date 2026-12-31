@@ -1,0 +1,14 @@
+[
+  {
+    "modid": "woundexpansion",
+    "name": "Wound Editor Expansion",
+    "description": "Ferramentas iniciais de cena e rigging para machinima.",
+    "version": "${version}",
+    "mcversion": "1.12.2",
+    "authorList": ["Jaguatirica"],
+    "credits": "",
+    "logoFile": "",
+    "screenshots": [],
+    "dependencies": []
+  }
+]
