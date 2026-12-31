@@ -29,9 +29,13 @@ public class WoundExpansion1122 {
     public static class RigSceneTool extends Item {
         public RigSceneTool() {
             setRegistryName(new ResourceLocation(MODID, "rig_scene_tool"));
-            setUnlocalizedName(MODID + ".rig_scene_tool");
             setCreativeTab(CreativeTabs.TOOLS);
             setMaxStackSize(1);
+        }
+
+        @Override
+        public String getTranslationKey() {
+            return "item.woundexpansion.rig_scene_tool";
         }
 
         @Override
