@@ -15,13 +15,15 @@ jobs:
         with:
           distribution: temurin
           java-version: '8'
-      - uses: gradle/actions/setup-gradle@v3
+      - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '4.10.3'
+          gradle-version: '7.3.3'
       - name: Build Desabamento 1.12.2
         working-directory: ports/desabamento-1.12.2
-        run: gradle build --no-daemon
+        run: gradle build --no-daemon --stacktrace
       - uses: actions/upload-artifact@v4
+        if: success()
         with:
           name: desabamento-forge-1.12.2
           path: ports/desabamento-1.12.2/build/libs/*.jar
+          if-no-files-found: error
