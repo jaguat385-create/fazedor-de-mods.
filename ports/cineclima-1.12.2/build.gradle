@@ -1,0 +1,36 @@
+buildscript {
+    repositories {
+        mavenCentral()
+        maven { url = "https://maven.minecraftforge.net/" }
+    }
+    dependencies {
+        classpath group: "net.minecraftforge.gradle", name: "ForgeGradle", version: "5.1.+"
+    }
+}
+apply plugin: "java"
+apply plugin: "net.minecraftforge.gradle"
+version = "0.1.0"
+group = "br.cineclima"
+archivesBaseName = "cineclima-1.12.2"
+sourceCompatibility = targetCompatibility = "8"
+repositories {
+    mavenCentral()
+    maven { url = "https://maven.minecraftforge.net/" }
+}
+dependencies {
+    minecraft "net.minecraftforge:forge:1.12.2-14.23.5.2860"
+}
+minecraft {
+    mappings channel: "stable", version: "39-1.12"
+    runs {
+        client { workingDirectory project.file("run") }
+        server { workingDirectory project.file("run/server") }
+    }
+}
+processResources {
+    inputs.property "version", project.version
+    filesMatching("mcmod.info") { expand "version": project.version }
+}
+sourceSets.all {
+    output.resourcesDir = output.classesDirs.getFiles().iterator().next()
+}
