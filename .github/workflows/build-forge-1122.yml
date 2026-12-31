@@ -21,6 +21,8 @@ jobs:
             artifact: cineclima-forge-1.12.2
           - module: woundeditor-1.12.2
             artifact: woundeditor-forge-1.12.2
+          - module: woundeditor-expansion-1.12.2
+            artifact: woundeditor-expansion-forge-1.12.2
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
