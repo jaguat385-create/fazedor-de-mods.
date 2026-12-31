@@ -9,6 +9,14 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - module: desabamento-1.12.2
+            artifact: desabamento-forge-1.12.2
+          - module: fogorealista-1.12.2
+            artifact: fogorealista-forge-1.12.2
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -18,12 +26,12 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '7.3.3'
-      - name: Build Desabamento 1.12.2
-        working-directory: ports/desabamento-1.12.2
+      - name: Build ${{ matrix.module }}
+        working-directory: ports/${{ matrix.module }}
         run: gradle build --no-daemon --stacktrace
       - uses: actions/upload-artifact@v4
         if: success()
         with:
-          name: desabamento-forge-1.12.2
-          path: ports/desabamento-1.12.2/build/libs/*.jar
+          name: ${{ matrix.artifact }}
+          path: ports/${{ matrix.module }}/build/libs/*.jar
           if-no-files-found: error
