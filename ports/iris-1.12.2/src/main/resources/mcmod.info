@@ -1,0 +1,16 @@
+[
+  {
+    "modid": "iris",
+    "name": "Iris",
+    "description": "Estrutura inicial de compatibilidade para Forge 1.12.2. O sistema de shaders Iris original, baseado em Fabric e Minecraft 26.4, nao foi convertido.",
+    "version": "${version}",
+    "mcversion": "1.12.2",
+    "authorList": [
+      "Original mod contributors"
+    ],
+    "credits": "",
+    "logoFile": "",
+    "screenshots": [],
+    "dependencies": []
+  }
+]
