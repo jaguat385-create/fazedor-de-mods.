@@ -1,0 +1,14 @@
+[
+  {
+    "modid": "woundeditor",
+    "name": "Wound Editor",
+    "description": "Port inicial de compatibilidade para Forge 1.12.2. A interface de edição e os sistemas visuais originais ainda não foram portados.",
+    "version": "${version}",
+    "mcversion": "1.12.2",
+    "authorList": ["Wound Editor contributors"],
+    "credits": "",
+    "logoFile": "",
+    "screenshots": [],
+    "dependencies": []
+  }
+]
