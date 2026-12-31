@@ -1,24 +1,52 @@
 buildscript {
-    repositories { jcenter(); maven { url = "https://maven.minecraftforge.net" } }
-    dependencies { classpath 'net.minecraftforge.gradle:ForgeGradle:2.3-SNAPSHOT' }
+    repositories {
+        mavenCentral()
+        maven { url = "https://maven.minecraftforge.net/" }
+    }
+    dependencies {
+        classpath group: "net.minecraftforge.gradle", name: "ForgeGradle", version: "5.1.+"
+    }
 }
-apply plugin: 'net.minecraftforge.gradle.forge'
-version = '0.1.0'
-group = 'br.com.batutas'
-archivesBaseName = 'desabamento-1.12.2'
-sourceCompatibility = targetCompatibility = '1.8'
+
+apply plugin: "java"
+apply plugin: "net.minecraftforge.gradle"
+
+version = "0.1.0"
+group = "br.com.batutas"
+archivesBaseName = "desabamento-1.12.2"
+
+sourceCompatibility = targetCompatibility = "8"
+
+repositories {
+    mavenCentral()
+    maven { url = "https://maven.minecraftforge.net/" }
+}
+
+dependencies {
+    minecraft "net.minecraftforge:forge:1.12.2-14.23.5.2860"
+}
+
 minecraft {
-    version = "1.12.2-14.23.5.2860"
-    runDir = "run"
-    mappings = "stable_39"
+    mappings channel: "stable", version: "39-1.12"
+
+    runs {
+        client {
+            workingDirectory project.file("run")
+        }
+        server {
+            workingDirectory project.file("run/server")
+        }
+    }
 }
-repositories { }
-dependencies { }
+
 processResources {
     inputs.property "version", project.version
-    from(sourceSets.main.resources.srcDirs) {
-        include 'mcmod.info'
-        expand 'version': project.version
+    filesMatching("mcmod.info") {
+        expand "version": project.version
     }
-    from(sourceSets.main.resources.srcDirs) { exclude 'mcmod.info' }
+}
+
+// Forge 1.12.2 expects mod resources beside compiled classes in development runs.
+sourceSets.all {
+    output.resourcesDir = output.classesDirs.getFiles().iterator().next()
 }
